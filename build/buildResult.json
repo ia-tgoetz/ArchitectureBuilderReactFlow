@@ -2,13 +2,13 @@
     "moduleId": "com.wargoetz.archbuilder",
     "moduleName": "WARGoetz Architecture Builder",
     "moduleDescription": "React Flow based Architecture Builder Perspective component",
-    "version": "1.1.5.20261102",
+    "version": "1.1.6.20261215",
     "checksum": {
-        "checksum": "44a94634a17a4da8e9794c58f5839633b870694f7af43ffeb6a6dc35de725aae",
+        "checksum": "cfbc67c0216911e8e5d9965a37db70ab6f2f67682e5a9d5d4f7d0c063f6520c2",
         "algorithm": "SHA256"
     },
     "fileName": "ArchitectureBuilder.modl",
-    "fileSize": 752522,
+    "fileSize": 753278,
     "artifacts": {
         ":common": {
             "projectPath": ":common",
@@ -16,8 +16,8 @@
             "scope": "DG",
             "artifacts": [
                 {
-                    "id": "com.wargoetz.reactflow:common:1.1.5.20261102",
-                    "jarName": "common-1.1.5.20261102.jar"
+                    "id": "com.wargoetz.reactflow:common:1.1.6.20261215",
+                    "jarName": "common-1.1.6.20261215.jar"
                 }
             ]
         },
@@ -27,8 +27,8 @@
             "scope": "D",
             "artifacts": [
                 {
-                    "id": "com.wargoetz.reactflow:designer:1.1.5.20261102",
-                    "jarName": "designer-1.1.5.20261102.jar"
+                    "id": "com.wargoetz.reactflow:designer:1.1.6.20261215",
+                    "jarName": "designer-1.1.6.20261215.jar"
                 }
             ]
         },
@@ -38,8 +38,8 @@
             "scope": "G",
             "artifacts": [
                 {
-                    "id": "com.wargoetz.reactflow:gateway:1.1.5.20261102",
-                    "jarName": "gateway-1.1.5.20261102.jar"
+                    "id": "com.wargoetz.reactflow:gateway:1.1.6.20261215",
+                    "jarName": "gateway-1.1.6.20261215.jar"
                 }
             ]
         }
