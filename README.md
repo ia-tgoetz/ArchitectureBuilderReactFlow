@@ -5,7 +5,9 @@ The **Architecture Builder** is a specialized, interactive visualization module 
 ## 📥 Download
 [Download the latest ArchitectureBuilder.modl](https://github.com/ia-tgoetz/ArchitectureBuilderReactFlow/releases/latest/download/ArchitectureBuilder.modl)
 
-**Latest release (v1.1.5):** Adds `edgeHandleColor` and `edgeHandleSize` Designer properties to customize the drag handles shown on a selected edge's segments — bind them to per-user preferences so each user can pick a color and size. Any edge segment at least two grid steps long, including the first and last segments, can now be dragged.
+**Latest release (v1.1.6):** Adds a `textSizing` property (`{component, container}`, default 20 / 24 px) that sets the label size of every node on the canvas, so changing it resizes labels already placed. A node's own `labelStyle.fontSize` still overrides it; leave `fontSize` out of palette items so dropped nodes follow `textSizing`.
+
+**v1.1.5:** Adds `edgeHandleColor` and `edgeHandleSize` Designer properties to customize the drag handles shown on a selected edge's segments — bind them to per-user preferences so each user can pick a color and size. Any edge segment at least two grid steps long, including the first and last segments, can now be dragged.
 
 **v1.1.4:** Sidebar palette labels now always render at 14px — `labelStyle.fontSize` applies to the node on the canvas only. Also adds an [Identifier Model](#identifier-model) section to the README and corrects the `typeId` / `paletteId` prop descriptions (`paletteId` drives swap matching; `typeId` feeds `nodeTypeConnectionDefaults`).
 
@@ -51,6 +53,7 @@ All properties below are accessible in the Ignition Designer's **Props** panel u
 | `edgeWidth` | Number | `6` | Global edge stroke thickness in pixels. Selected edges render at `edgeWidth + 2`. |
 | `edgeHandleColor` | String | `""` | CSS color of the segment drag handles on a selected edge. Empty uses the theme accent (`--callToAction`) at 60% opacity; a custom color is used as-is (use `rgba()` for transparency). |
 | `edgeHandleSize` | Number | `1` | Size multiplier for the segment drag handles. Range: 0.5–4. |
+| `textSizing` | Object | `{component: 20, container: 24}` | Label font size in px for component nodes and for area (container) nodes. A node's own `labelStyle.fontSize` overrides it. |
 | `hideHandles` | Boolean | `false` | Hides connection handles on all nodes globally. Can be overridden per palette item. |
 | `handleCount` | Number | `3` | Number of connection handles per side of each node. Range: 1–5. Higher values increase per-node memory cost. |
 | `refreshHierarchy` | Boolean | `false` | Write-only trigger. Toggle to force a recalculation of the `hierarchy` output prop. |
