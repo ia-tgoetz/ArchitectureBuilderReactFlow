@@ -78,7 +78,8 @@ const mapIgnitionToReactFlowNodes = (
     globalHandleCount: number,
     highlightedHandlesMap: Record<string, Set<string>>,
     isEditable: boolean,
-    handleActionIconClick: (id: string, iconName: string) => void
+    handleActionIconClick: (id: string, iconName: string) => void,
+    labelFontSizes: { component: string, container: string }
 ) => {
     if (!ignitionNodes) return [];
     return Object.entries(ignitionNodes)
@@ -111,6 +112,8 @@ const mapIgnitionToReactFlowNodes = (
                     style: nodeData.style || {}, labelStyle: nodeData.labelStyle || {}, textStyle: nodeData.textStyle || {},
                     paletteId: nodeData.paletteId || 'unknown', inactive: nodeData.inactive || false,
                     hideHandles: nodeData.hideHandles, globalHideHandles, handleCount: globalHandleCount,
+                    // The Settings text size; a hand-set labelStyle.fontSize still wins when the node renders
+                    defaultFontSize: isContainer ? labelFontSizes.container : labelFontSizes.component,
                     highlightedHandles: highlightedHandlesMap[id] ?? EMPTY_HANDLE_SET,
                     actionIcons: nodeData.actionIcons,
                     isEditable,
@@ -190,7 +193,7 @@ const computeHierarchyData = (nodesDict: any, edgesDict: any) => {
 export interface ArchitectureBuilderProps {
     enabled?: any; enableOnClickEvents?: any; hideHandles?: any; handleCount?: any;
     refreshHierarchy?: boolean; snapEnabled?: any; showGrid?: any; snapPixels?: any; edgeWidth?: any;
-    edgeHandleColor?: any; edgeHandleSize?: any;
+    edgeHandleColor?: any; edgeHandleSize?: any; textSizing?: any;
     style?: any; connectionTypes: any; nodeTypeConnectionDefaults?: any; paletteItems: any[];
     nodes: any; edges: any; hierarchy?: any;
 }
@@ -314,12 +317,13 @@ export const ArchitectureBuilder = observer((props: ComponentProps<ArchitectureB
         showGrid:              extractDeep(props.props.showGrid),
         snapPixels:            extractDeep(props.props.snapPixels),
         hideHandles:           extractDeep(props.props.hideHandles),
+        textSizing:            extractDeep(props.props.textSizing),
         handleCount:           extractDeep(props.props.handleCount),
         enabled:               extractDeep(props.props.enabled),
         enableOnClickEvents:   extractDeep(props.props.enableOnClickEvents),
     }), [
         props.props.edgeWidth, props.props.edgeHandleColor, props.props.edgeHandleSize, props.props.snapEnabled, props.props.showGrid, props.props.snapPixels,
-        props.props.hideHandles, props.props.handleCount, props.props.enabled,
+        props.props.hideHandles, props.props.handleCount, props.props.enabled, props.props.textSizing,
         props.props.enableOnClickEvents,
     ]);
 
@@ -332,6 +336,11 @@ export const ArchitectureBuilder = observer((props: ComponentProps<ArchitectureB
 
     const globalHideHandles = rawConfig.hideHandles === true || String(rawConfig.hideHandles ?? '').toLowerCase() === 'true';
     const globalHandleCount = Math.max(1, Math.min(5, Number(rawConfig.handleCount) || 3));
+    const labelFontSizes = React.useMemo(() => {
+        const sizing = rawConfig.textSizing || {};
+        const px = (value: any, fallback: number) => `${Math.max(6, Number(value) || fallback)}px`;
+        return { component: px(sizing.component, 20), container: px(sizing.container, 24) };
+    }, [rawConfig.textSizing?.component, rawConfig.textSizing?.container]);
     const isEnabled = rawConfig.enabled !== false && String(rawConfig.enabled ?? 'true').toLowerCase() !== 'false';
     const snapEnabled = rawConfig.snapEnabled !== false && String(rawConfig.snapEnabled ?? 'true').toLowerCase() !== 'false';
     const showGrid = rawConfig.showGrid !== false && String(rawConfig.showGrid ?? 'true').toLowerCase() !== 'false';
@@ -510,8 +519,8 @@ export const ArchitectureBuilder = observer((props: ComponentProps<ArchitectureB
     );
 
     const flowNodes = React.useMemo(
-        () => mapIgnitionToReactFlowNodes(rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick),
-        [rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick]
+        () => mapIgnitionToReactFlowNodes(rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick, labelFontSizes),
+        [rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick, labelFontSizes]
     );
     const flowEdges = React.useMemo(() =>
         mapIgnitionToReactFlowEdges(rawEdgesDict, rawNodesDict, connectionTypes, selectedId, handleWaypointsChange, handleLabelChange, snapEnabled, snapPixels, globalEdgeWidth, setEditingEdgeId, edgeHandleColor, edgeHandleSize),
