@@ -2755,7 +2755,7 @@ const extractDeep = (obj) => {
         plain[key] = extractDeep(obj[key]);
     return plain;
 };
-const mapIgnitionToReactFlowNodes = (ignitionNodes, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEditable, handleActionIconClick) => {
+const mapIgnitionToReactFlowNodes = (ignitionNodes, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEditable, handleActionIconClick, labelFontSizes) => {
     if (!ignitionNodes)
         return [];
     return Object.entries(ignitionNodes)
@@ -2790,6 +2790,8 @@ const mapIgnitionToReactFlowNodes = (ignitionNodes, paletteMap, handleGearClick,
                 style: nodeData.style || {}, labelStyle: nodeData.labelStyle || {}, textStyle: nodeData.textStyle || {},
                 paletteId: nodeData.paletteId || 'unknown', inactive: nodeData.inactive || false,
                 hideHandles: nodeData.hideHandles, globalHideHandles, handleCount: globalHandleCount,
+                // The Settings text size; a hand-set labelStyle.fontSize still wins when the node renders
+                defaultFontSize: isContainer ? labelFontSizes.container : labelFontSizes.component,
                 highlightedHandles: (_c = highlightedHandlesMap[id]) !== null && _c !== void 0 ? _c : EMPTY_HANDLE_SET,
                 actionIcons: nodeData.actionIcons,
                 isEditable,
@@ -2863,7 +2865,7 @@ const computeHierarchyData = (nodesDict, edgesDict) => {
     return { nodeEnrichments, rootHierarchy };
 };
 exports.ArchitectureBuilder = mobx_react_1.observer((props) => {
-    var _a, _b, _c, _d, _e, _f;
+    var _a, _b, _c, _d, _e, _f, _g, _h;
     const reactFlowWrapper = React.useRef(null);
     const wrapperBoundsRef = React.useRef({ top: 0, left: 0 });
     const clipboardRef = React.useRef(null);
@@ -2962,12 +2964,13 @@ exports.ArchitectureBuilder = mobx_react_1.observer((props) => {
         showGrid: extractDeep(props.props.showGrid),
         snapPixels: extractDeep(props.props.snapPixels),
         hideHandles: extractDeep(props.props.hideHandles),
+        textSizing: extractDeep(props.props.textSizing),
         handleCount: extractDeep(props.props.handleCount),
         enabled: extractDeep(props.props.enabled),
         enableOnClickEvents: extractDeep(props.props.enableOnClickEvents),
     }), [
         props.props.edgeWidth, props.props.edgeHandleColor, props.props.edgeHandleSize, props.props.snapEnabled, props.props.showGrid, props.props.snapPixels,
-        props.props.hideHandles, props.props.handleCount, props.props.enabled,
+        props.props.hideHandles, props.props.handleCount, props.props.enabled, props.props.textSizing,
         props.props.enableOnClickEvents,
     ]);
     const rawNodesDict = React.useMemo(() => JSON.parse(rawNodesJson), [rawNodesJson]);
@@ -2978,9 +2981,14 @@ exports.ArchitectureBuilder = mobx_react_1.observer((props) => {
     const rawConfig = React.useMemo(() => JSON.parse(rawConfigJson), [rawConfigJson]);
     const globalHideHandles = rawConfig.hideHandles === true || String((_a = rawConfig.hideHandles) !== null && _a !== void 0 ? _a : '').toLowerCase() === 'true';
     const globalHandleCount = Math.max(1, Math.min(5, Number(rawConfig.handleCount) || 3));
-    const isEnabled = rawConfig.enabled !== false && String((_b = rawConfig.enabled) !== null && _b !== void 0 ? _b : 'true').toLowerCase() !== 'false';
-    const snapEnabled = rawConfig.snapEnabled !== false && String((_c = rawConfig.snapEnabled) !== null && _c !== void 0 ? _c : 'true').toLowerCase() !== 'false';
-    const showGrid = rawConfig.showGrid !== false && String((_d = rawConfig.showGrid) !== null && _d !== void 0 ? _d : 'true').toLowerCase() !== 'false';
+    const labelFontSizes = React.useMemo(() => {
+        const sizing = rawConfig.textSizing || {};
+        const px = (value, fallback) => `${Math.max(6, Number(value) || fallback)}px`;
+        return { component: px(sizing.component, 20), container: px(sizing.container, 24) };
+    }, [(_b = rawConfig.textSizing) === null || _b === void 0 ? void 0 : _b.component, (_c = rawConfig.textSizing) === null || _c === void 0 ? void 0 : _c.container]);
+    const isEnabled = rawConfig.enabled !== false && String((_d = rawConfig.enabled) !== null && _d !== void 0 ? _d : 'true').toLowerCase() !== 'false';
+    const snapEnabled = rawConfig.snapEnabled !== false && String((_e = rawConfig.snapEnabled) !== null && _e !== void 0 ? _e : 'true').toLowerCase() !== 'false';
+    const showGrid = rawConfig.showGrid !== false && String((_f = rawConfig.showGrid) !== null && _f !== void 0 ? _f : 'true').toLowerCase() !== 'false';
     const snapPixels = Number(rawConfig.snapPixels) || 15;
     const snapGrid = React.useMemo(() => [snapPixels, snapPixels], [snapPixels]);
     const globalEdgeWidth = Math.max(1, Number(rawConfig.edgeWidth) || 6);
@@ -3114,7 +3122,7 @@ exports.ArchitectureBuilder = mobx_react_1.observer((props) => {
         return map;
     }, [edgeTopologyJson]);
     const paletteMap = React.useMemo(() => new Map(paletteItems.map((p) => [p.id, p])), [paletteItems]);
-    const flowNodes = React.useMemo(() => mapIgnitionToReactFlowNodes(rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick), [rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick]);
+    const flowNodes = React.useMemo(() => mapIgnitionToReactFlowNodes(rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick, labelFontSizes), [rawNodesDict, paletteMap, handleGearClick, handleResizeEnd, handleTextChange, globalHideHandles, globalHandleCount, highlightedHandlesMap, isEnabled, handleActionIconClick, labelFontSizes]);
     const flowEdges = React.useMemo(() => EdgeUtils_1.mapIgnitionToReactFlowEdges(rawEdgesDict, rawNodesDict, connectionTypes, selectedId, handleWaypointsChange, handleLabelChange, snapEnabled, snapPixels, globalEdgeWidth, setEditingEdgeId, edgeHandleColor, edgeHandleSize), [rawEdgesDict, rawNodesDict, connectionTypes, selectedId, handleWaypointsChange, handleLabelChange, snapEnabled, snapPixels, globalEdgeWidth, edgeHandleColor, edgeHandleSize]);
     // Selection is read from the ref and is deliberately NOT a dependency: rebuilding every node on each selection
     // change (e.g. continuously while box-selecting) hands React Flow fresh nodes with no measured width/height,
@@ -3486,7 +3494,7 @@ exports.ArchitectureBuilder = mobx_react_1.observer((props) => {
                             }
                             setStyleEditorNodeId(null);
                         }, onCancel: () => setStyleEditorNodeId(null) })),
-                    editingEdgeId && rawEdgesDict[editingEdgeId] && (React.createElement(EdgeLabelDialog_1.EdgeLabelDialog, { key: editingEdgeId, initialText: (_f = (_e = flowEdges.find((e) => e.id === editingEdgeId)) === null || _e === void 0 ? void 0 : _e.label) !== null && _f !== void 0 ? _f : '', onSave: (text) => {
+                    editingEdgeId && rawEdgesDict[editingEdgeId] && (React.createElement(EdgeLabelDialog_1.EdgeLabelDialog, { key: editingEdgeId, initialText: (_h = (_g = flowEdges.find((e) => e.id === editingEdgeId)) === null || _g === void 0 ? void 0 : _g.label) !== null && _h !== void 0 ? _h : '', onSave: (text) => {
                             var _a, _b;
                             const current = (_b = (_a = flowEdges.find((e) => e.id === editingEdgeId)) === null || _a === void 0 ? void 0 : _a.label) !== null && _b !== void 0 ? _b : '';
                             if (text !== current)
@@ -3601,6 +3609,8 @@ const areArchitectureNodePropsEqual = (prev, next) => {
         return false;
     if (!shallowEqualObjects(pd.style, nd.style))
         return false;
+    if (pd.defaultFontSize !== nd.defaultFontSize)
+        return false;
     if (!shallowEqualObjects(pd.labelStyle, nd.labelStyle))
         return false;
     if (!shallowEqualObjects(pd.textStyle, nd.textStyle))
@@ -3680,7 +3690,7 @@ exports.ArchitectureNode = react_1.default.memo(({ id, data, selected }) => {
         positions.map((pos, i) => (react_1.default.createElement(reactflow_1.Handle, { key: `right-${i}`, className: handleClass(`right-${i}`), type: "source", position: reactflow_1.Position.Right, id: `right-${i}`, style: Object.assign(Object.assign({}, handleStyle), { top: pos, left: '100%', transform: 'translate(-50%, -50%)' }) }))),
         positions.map((pos, i) => (react_1.default.createElement(reactflow_1.Handle, { key: `bottom-${i}`, className: handleClass(`bottom-${i}`), type: "source", position: reactflow_1.Position.Bottom, id: `bottom-${i}`, style: Object.assign(Object.assign({}, handleStyle), { left: pos, top: '100%', transform: 'translate(-50%, -50%)' }) }))),
         positions.map((pos, i) => (react_1.default.createElement(reactflow_1.Handle, { key: `left-${i}`, className: handleClass(`left-${i}`), type: "source", position: reactflow_1.Position.Left, id: `left-${i}`, style: Object.assign(Object.assign({}, handleStyle), { top: pos, left: '0px', transform: 'translate(-50%, -50%)' }) }))),
-        react_1.default.createElement("div", { style: Object.assign({ position: 'absolute', top: 0, left: 0, maxWidth: '100%', boxSizing: 'border-box', backgroundColor: finalLabelBg, padding: '4px 8px', borderTopLeftRadius: '7px', borderTopRightRadius: '7px', borderBottomRightRadius: '8px', fontSize: '12px', fontWeight: 'bold', color: finalLabelColor, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', zIndex: 10 }, (data.labelStyle || {})), onClick: (e) => {
+        react_1.default.createElement("div", { style: Object.assign({ position: 'absolute', top: 0, left: 0, maxWidth: '100%', boxSizing: 'border-box', backgroundColor: finalLabelBg, padding: '4px 8px', borderTopLeftRadius: '7px', borderTopRightRadius: '7px', borderBottomRightRadius: '8px', fontSize: data.defaultFontSize || '12px', fontWeight: 'bold', color: finalLabelColor, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', zIndex: 10 }, (data.labelStyle || {})), onClick: (e) => {
                 e.stopPropagation();
                 if (data.onGearClick)
                     data.onGearClick(id, e);
@@ -3985,6 +3995,8 @@ const areContainerNodePropsEqual = (prev, next) => {
         return false;
     if (!shallowEqualObjects(pd.style, nd.style))
         return false;
+    if (pd.defaultFontSize !== nd.defaultFontSize)
+        return false;
     if (!shallowEqualObjects(pd.labelStyle, nd.labelStyle))
         return false;
     if (pd.onGearClick !== nd.onGearClick)
@@ -4033,7 +4045,7 @@ exports.ContainerNode = react_1.default.memo(({ id, data, selected }) => {
             /* Locked Icon */
             react_1.default.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", height: "18px", viewBox: "0 -960 960 960", width: "18px", fill: "currentColor" },
                 react_1.default.createElement("path", { d: "M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" })))),
-            react_1.default.createElement("div", { className: "custom-drag-handle", onPointerDown: (e) => { e.stopPropagation(); }, style: Object.assign({ position: 'absolute', top: 0, left: 0, maxWidth: '100%', boxSizing: 'border-box', backgroundColor: finalLabelBg, padding: '4px 8px', borderTopLeftRadius: '7px', borderTopRightRadius: '7px', borderBottomRightRadius: '8px', fontSize: '12px', fontWeight: 'bold', color: finalLabelColor, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', transition: 'background-color 0.2s ease', zIndex: 10, pointerEvents: 'auto' }, (data.labelStyle || {})), onMouseEnter: (e) => {
+            react_1.default.createElement("div", { className: "custom-drag-handle", onPointerDown: (e) => { e.stopPropagation(); }, style: Object.assign({ position: 'absolute', top: 0, left: 0, maxWidth: '100%', boxSizing: 'border-box', backgroundColor: finalLabelBg, padding: '4px 8px', borderTopLeftRadius: '7px', borderTopRightRadius: '7px', borderBottomRightRadius: '8px', fontSize: data.defaultFontSize || '12px', fontWeight: 'bold', color: finalLabelColor, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', transition: 'background-color 0.2s ease', zIndex: 10, pointerEvents: 'auto' }, (data.labelStyle || {})), onMouseEnter: (e) => {
                     if (!data.unlockMovement) {
                         e.currentTarget.style.backgroundColor = 'var(--neutral-40)';
                     }
@@ -7682,6 +7694,7 @@ class ArchitectureBuilderMeta {
             edgeHandleColor: tree.read('edgeHandleColor', ''),
             edgeHandleSize: tree.read('edgeHandleSize', 1),
             hideHandles: tree.read('hideHandles', false),
+            textSizing: tree.read('textSizing', { component: 20, container: 24 }),
             handleCount: clampedHandleCount,
             refreshHierarchy: tree.read('refreshHierarchy', false),
             style: tree.read('style')

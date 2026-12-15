@@ -1989,6 +1989,28 @@
       "minimum": 0.5,
       "maximum": 4
     },
+    "textSizing": {
+      "type": "object",
+      "description": "Default label font size in px for components and areas. A node's own labelStyle.fontSize (set in its style editor) overrides it.",
+      "properties": {
+        "component": {
+          "type": "number",
+          "description": "Label font size for component nodes.",
+          "default": 20,
+          "minimum": 6
+        },
+        "container": {
+          "type": "number",
+          "description": "Label font size for area (container) nodes.",
+          "default": 24,
+          "minimum": 6
+        }
+      },
+      "default": {
+        "component": 20,
+        "container": 24
+      }
+    },
     "hideHandles": {
       "type": "boolean",
       "description": "Globally hide all connection handles.",

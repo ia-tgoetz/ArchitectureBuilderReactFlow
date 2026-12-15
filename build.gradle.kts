@@ -24,7 +24,7 @@ if (signPropsFile.exists()) {
 }
 
 allprojects {
-    version = "1.1.5.20261102" //Configurable edge segment handle color/size (edgeHandleColor, edgeHandleSize)
+    version = "1.1.6.20261215" //Label sizes follow the textSizing prop; a node's own labelStyle.fontSize overrides it
     group = "com.wargoetz.reactflow"
 }
 

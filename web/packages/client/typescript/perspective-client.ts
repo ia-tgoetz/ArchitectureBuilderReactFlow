@@ -33,6 +33,7 @@ export class ArchitectureBuilderMeta implements ComponentMeta {
             edgeHandleColor: tree.read('edgeHandleColor', ''),
             edgeHandleSize: tree.read('edgeHandleSize', 1),
             hideHandles: tree.read('hideHandles', false),
+            textSizing: tree.read('textSizing', { component: 20, container: 24 }),
             handleCount: clampedHandleCount,
             refreshHierarchy: tree.read('refreshHierarchy', false),
             style: tree.read('style')

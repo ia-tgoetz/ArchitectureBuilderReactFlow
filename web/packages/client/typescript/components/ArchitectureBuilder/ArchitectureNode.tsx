@@ -24,6 +24,7 @@ export interface ArchitectureNodeData {
     configs?: any;
     style?: any;
     labelStyle?: any;
+    defaultFontSize?: string; // label size from the Settings text size; labelStyle.fontSize overrides it
     textStyle?: any;
     paletteId: string;
     inactive?: boolean;
@@ -86,6 +87,7 @@ const areArchitectureNodePropsEqual = (
     if (pd.isEditable !== nd.isEditable) return false;
     if (pd.handleCount !== nd.handleCount) return false;
     if (!shallowEqualObjects(pd.style, nd.style)) return false;
+    if (pd.defaultFontSize !== nd.defaultFontSize) return false;
     if (!shallowEqualObjects(pd.labelStyle, nd.labelStyle)) return false;
     if (!shallowEqualObjects(pd.textStyle, nd.textStyle)) return false;
     if (!shallowEqualObjects(pd.configs, nd.configs)) return false;
@@ -214,7 +216,7 @@ export const ArchitectureNode = React.memo(({ id, data, selected }: NodeProps<Ar
                     borderTopLeftRadius: '7px', 
                     borderTopRightRadius: '7px', 
                     borderBottomRightRadius: '8px',
-                    fontSize: '12px', fontWeight: 'bold', color: finalLabelColor,
+                    fontSize: data.defaultFontSize || '12px', fontWeight: 'bold', color: finalLabelColor,
                     cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
                     overflow: 'hidden',
                     zIndex: 10,

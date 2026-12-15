@@ -7,6 +7,7 @@ export interface ContainerNodeData {
     label: string;
     style?: any;
     labelStyle?: any;
+    defaultFontSize?: string; // label size from the Settings text size; labelStyle.fontSize overrides it
     isEditable?: boolean;
     unlockMovement?: boolean;
     enableResize?: boolean;
@@ -34,6 +35,7 @@ const areContainerNodePropsEqual = (
     if (pd.unlockMovement !== nd.unlockMovement) return false;
     if (pd.enableResize !== nd.enableResize) return false;
     if (!shallowEqualObjects(pd.style, nd.style)) return false;
+    if (pd.defaultFontSize !== nd.defaultFontSize) return false;
     if (!shallowEqualObjects(pd.labelStyle, nd.labelStyle)) return false;
     if (pd.onGearClick !== nd.onGearClick) return false;
     if (pd.onResizeEnd !== nd.onResizeEnd) return false;
@@ -118,7 +120,7 @@ export const ContainerNode = React.memo(({ id, data, selected }: NodeProps<Conta
                         borderTopLeftRadius: '7px', 
                         borderTopRightRadius: '7px', 
                         borderBottomRightRadius: '8px',
-                        fontSize: '12px', fontWeight: 'bold', color: finalLabelColor,
+                        fontSize: data.defaultFontSize || '12px', fontWeight: 'bold', color: finalLabelColor,
                         cursor: 'pointer',
                         display: 'flex', alignItems: 'center', gap: '6px',
                         overflow: 'hidden',
